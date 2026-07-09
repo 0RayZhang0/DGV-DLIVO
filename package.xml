@@ -2,17 +2,13 @@
 
 <package format="2">
 
-  <name>direct_lidar_inertial_odometry</name>
+  <name>dgv_dlivo</name>
   <version>1.2.0</version>
-  <description>Direct LiDAR-Inertial Odometry: Lightweight LIO with Continuous-Time Motion Correction</description>
+  <description>DGV-DLIVO: Degeneracy-aware LiDAR-inertial-visual odometry based on DLIO</description>
 
-  <maintainer email="kennyjchen@ucla.edu">Kenny J. Chen</maintainer>
-  <maintainer email="ryguyn@ucla.edu">Ryan Nemiroff</maintainer>
-  <maintainer email="btlopez@ucla.edu">Brett T. Lopez</maintainer>
+  <maintainer email="todo@example.com">TODO</maintainer>
 
-  <author>Kenny J. Chen</author>
-  <author>Ryan Nemiroff</author>
-  <author>Brett T. Lopez</author>
+  <author>TODO</author>
 
   <license>MIT</license>
 
@@ -24,6 +20,7 @@
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>pcl_ros</depend>
+  <depend>cv_bridge</depend>
 
   <export>
   </export>

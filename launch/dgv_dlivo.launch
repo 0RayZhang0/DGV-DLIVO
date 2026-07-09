@@ -1,0 +1,71 @@
+<!--
+
+  Copyright (c)
+
+  The Verifiable & Control-Theoretic Robotics (VECTR) Lab
+  University of California, Los Angeles
+
+  Authors: Kenny J. Chen, Ryan Nemiroff, Brett T. Lopez
+  Contact: {kennyjchen, ryguyn, btlopez}@ucla.edu
+
+-->
+
+<launch>
+
+  <arg name="robot_namespace" default="robot"/>
+  <arg name="rviz" default="true"/>
+
+  <arg name="pointcloud_topic" default="lidar"/>
+  <arg name="imu_topic" default="/livox/imu"/>
+  <arg name="livox_topic" default="/livox/lidar"/>
+  <arg name="image_topic" default="/pylon_camera_node/image_raw"/>
+
+  <!-- DGV-DLIVO Odometry Node -->
+  <node ns="$(arg robot_namespace)" name="dgv_dlivo_odom" pkg="dgv_dlivo" type="dlio_odom_node" output="screen" clear_params="true">
+
+    <!-- Load parameters -->
+    <rosparam file="$(find dgv_dlivo)/cfg/dlio.yaml" command="load"/>
+    <rosparam file="$(find dgv_dlivo)/cfg/params.yaml" command="load"/>
+
+    <!-- Subscriptions -->
+    <remap from="~pointcloud" to="$(arg pointcloud_topic)"/>
+    <remap from="~imu" to="$(arg imu_topic)"/>
+    <remap from="~livox" to="$(arg livox_topic)"/>
+    <remap from="~image_raw" to="$(arg image_topic)"/>
+
+    <!-- Publications -->
+    <remap from="~odom"     to="dgv_dlivo/odom_node/odom"/>
+    <remap from="~pose"     to="dgv_dlivo/odom_node/pose"/>
+    <remap from="~path"     to="dgv_dlivo/odom_node/path"/>
+    <remap from="~kf_pose"  to="dgv_dlivo/odom_node/keyframes"/>
+    <remap from="~kf_cloud" to="dgv_dlivo/odom_node/pointcloud/keyframe"/>
+    <remap from="~deskewed" to="dgv_dlivo/odom_node/pointcloud/deskewed"/>
+    <remap from="~livox2dlio" to="$(arg pointcloud_topic)"/>
+
+    <remap from="~image" to="dgv_dlivo/odom_node/image"/>
+
+  </node>
+
+  <!-- DLIO Mapping Node -->
+  <node ns="$(arg robot_namespace)" name="dlio_map" pkg="dgv_dlivo" type="dlio_map_node" output="screen" clear_params="true">
+
+    <!-- Load parameters -->
+    <rosparam file="$(find dgv_dlivo)/cfg/dlio.yaml" command="load"/>
+    <rosparam file="$(find dgv_dlivo)/cfg/params.yaml" command="load"/>
+
+    <!-- Subscriptions -->
+    <remap from="~keyframes" to="dgv_dlivo/odom_node/pointcloud/keyframe"/>
+    <remap from="~deskewed" to="dgv_dlivo/odom_node/pointcloud/deskewed"/>
+    <remap from="~image" to="$(arg image_topic)"/>
+    <remap from="~pose" to="dgv_dlivo/odom_node/pose"/>
+
+    <!-- Publications -->
+    <remap from="~map" to="dlio/map_node/map"/>
+    <remap from="~rgb_frame" to="dlio/map_node/rgb_frame"/>
+
+  </node>
+
+  <!-- RViz -->
+  <node pkg="rviz" type="rviz" name="dgv_dlivo_rviz" args="-d $(find dgv_dlivo)/launch/dgv_dlivo.rviz" if="$(arg rviz)"/>
+
+</launch>

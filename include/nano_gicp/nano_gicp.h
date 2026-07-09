@@ -54,11 +54,14 @@
 #include "nano_gicp/lsq_registration.h"
 #include "nano_gicp/nanoflann_adaptor.h"
 
+#include <image_process/ImgFeatures.h>
+
 namespace nano_gicp {
 
 typedef std::vector<Eigen::Matrix4d, Eigen::aligned_allocator<Eigen::Matrix4d>> CovarianceList;
 
 enum class RegularizationMethod { NONE, MIN_EIG, NORMALIZED_MIN_EIG, PLANE, FROBENIUS };
+enum class DegenerationState { NONE, TRANSLATION_DEGENERATED, ROTATION_DEGENERATED, ALL_DEGENERATED };
 
 template<typename PointSource, typename PointTarget>
 class NanoGICP : public LsqRegistration<PointSource, PointTarget> {
@@ -88,6 +91,10 @@ public:
   void setCorrespondenceRandomness(int k);
   void setMaxCorrespondenceDistance(double corr);
   void setRegularizationMethod(RegularizationMethod method);
+  void setInputImageFeatures(const std::vector<ImgFeatures>& previous_features,
+                             const std::vector<ImgFeatures>& current_features,
+                             const Eigen::Isometry3f& image_pose);
+  void setCameraIntrinsics(const std::vector<double>& camera_intrinsics);
 
   virtual void swapSourceAndTarget() override;
   virtual void clearSource() override;
@@ -147,6 +154,28 @@ protected:
 
   std::vector<int> correspondences_;
   std::vector<float> sq_distances_;
+
+  // Image feature constraints used to supplement degenerate LiDAR directions.
+  std::vector<ImgFeatures> previous_img_features;
+  std::vector<ImgFeatures> current_img_features;
+  std::vector<Eigen::Vector2d> zncc_shift_uv_;
+  std::vector<Eigen::Vector2d> visual_match_uv_;
+  std::vector<Eigen::Matrix3d, Eigen::aligned_allocator<Eigen::Matrix3d>> visual_match_info_;
+  std::vector<char> visual_match_valid_;
+  Eigen::Isometry3f camera_pose = Eigen::Isometry3f::Identity();
+  double camera_fx_ = 0.0;
+  double camera_fy_ = 0.0;
+  double camera_cx_ = 0.0;
+  double camera_cy_ = 0.0;
+  double vis_scale_ = 1.0;
+  double expected_visual_eig_ = 1.0;
+  bool first_linearize_ = true;
+  bool full_attention_mode_ = false;
+  bool visual_error_enabled_ = false;
+  DegenerationState degeneration_state_ = DegenerationState::NONE;
+  Eigen::Vector3d d_need_world_ = Eigen::Vector3d::Zero();
+  Eigen::Vector3d d_eigMax_world_ = Eigen::Vector3d::Zero();
+
+  void detectDegeneration(const Eigen::Matrix<double, 6, 6>& H);
 };
 }  // namespace nano_gicp
-

@@ -11,7 +11,7 @@
 ###########################################################
 
 cmake_minimum_required(VERSION 3.12.4)
-project(direct_lidar_inertial_odometry)
+project(dgv_dlivo)
 
 add_compile_options(-std=c++14)
 set(CMAKE_BUILD_TYPE "Release")
@@ -23,6 +23,9 @@ link_directories(${PCL_LIBRARY_DIRS})
 
 find_package( Eigen3 REQUIRED )
 include_directories(${EIGEN3_INCLUDE_DIR})
+
+find_package( OpenCV REQUIRED )
+include_directories(${OpenCV_INCLUDE_DIRS})
 
 include(FindOpenMP)
 if(OPENMP_FOUND)
@@ -44,6 +47,7 @@ find_package(catkin REQUIRED COMPONENTS
   geometry_msgs
   nav_msgs
   pcl_ros
+  cv_bridge
   message_generation
 )
 
@@ -67,6 +71,7 @@ catkin_package(
     sensor_msgs
     geometry_msgs
     pcl_ros
+    cv_bridge
   INCLUDE_DIRS
     include
   LIBRARIES
@@ -98,7 +103,7 @@ add_library(nano_gicp STATIC
   src/nano_gicp/lsq_registration.cc
   src/nano_gicp/nano_gicp.cc
 )
-target_link_libraries(nano_gicp ${PCL_LIBRARIES} ${OpenMP_LIBS} nanoflann)
+target_link_libraries(nano_gicp ${PCL_LIBRARIES} ${OpenCV_LIBRARIES} ${OpenMP_LIBS} nanoflann)
 
 # Odometry Node
 add_executable(dlio_odom_node src/dlio/odom_node.cc src/dlio/odom.cc)
